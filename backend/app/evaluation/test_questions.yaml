@@ -1,0 +1,49 @@
+- id: 1
+  question: "Which motors in the database produce at least 30 kg·cm of stall torque?"
+  expected_part_number: "TorqueNADO"
+  expected_spec: "Stall Torque"
+
+- id: 2
+  question: "What is the peak output current of the BTS7960 motor driver?"
+  expected_part_number: "BTS7960"
+  expected_spec: "Peak Output Current"
+
+- id: 3
+  question: "What is the stall torque of the HTS-35H servo at 7.4V?"
+  expected_part_number: "HTS"
+  expected_spec: "Stall Torque @ 7.4V"
+
+- id: 4
+  question: "Which motor driver supports up to 28V supply voltage?"
+  expected_part_number: "BTS7960"
+  expected_spec: "Supply Voltage VCC"
+
+- id: 5
+  question: "What is the no-load speed of the TorqueNADO W44260 motor?"
+  expected_part_number: "TorqueNADO"
+  expected_spec: "No-Load Speed"
+
+- id: 6
+  question: "What gear material is used in the HTS-35H digital servo?"
+  expected_part_number: "HTS"
+  expected_spec: "Gear Material"
+
+- id: 7
+  question: "What is the maximum PWM frequency for the BTS7960 module?"
+  expected_part_number: "BTS7960"
+  expected_spec: "PWM Frequency"
+
+- id: 8
+  question: "What is the encoder resolution for the TorqueNADO motor?"
+  expected_part_number: "TorqueNADO"
+  expected_spec: "Encoder Resolution"
+
+- id: 9
+  question: "What is the operating temperature range for the HTS-35H servo?"
+  expected_part_number: "HTS"
+  expected_spec: "Operating Temp"
+
+- id: 10
+  question: "What is the stall current of the TorqueNADO motor at 12V?"
+  expected_part_number: "TorqueNADO"
+  expected_spec: "Stall Current"
