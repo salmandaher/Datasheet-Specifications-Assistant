@@ -15,27 +15,25 @@ class GeminiClient(BaseLLMClient):
         else:
             self.client = None
             
-        self.embedding_model = "text-embedding-004"
+        self.embedding_model = "gemini-embedding-2"
         self.generation_model = "gemini-2.5-flash"
 
     def get_embedding(self, text: str) -> List[float]:
-        """Generate text embedding vector via Google Gemini text-embedding-004."""
+        """Generate 1536-dim text embedding vector via Google Gemini gemini-embedding-2."""
         if not self.client:
             raise ValueError("GEMINI_API_KEY is not configured.")
         try:
             res = self.client.models.embed_content(
                 model=self.embedding_model,
-                contents=text
+                contents=text,
+                config=types.EmbedContentConfig(output_dimensionality=1536)
             )
-            # Extract embedding vector values
-            if hasattr(res, "embedding") and hasattr(res.embedding, "values"):
-                return list(res.embedding.values)
-            elif isinstance(res, dict) and "embedding" in res:
-                return res["embedding"]["values"]
-            return [0.0] * 768
+            if hasattr(res, "embeddings") and len(res.embeddings) > 0:
+                return list(res.embeddings[0].values)
+            return [0.0] * 1536
         except Exception as e:
             print(f"[Gemini Embedding Error] {e}")
-            return [0.0] * 768
+            return [0.0] * 1536
 
     def generate_json(self, prompt: str, schema: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Generate structured JSON response using Gemini 2.5 Flash."""
@@ -43,8 +41,14 @@ class GeminiClient(BaseLLMClient):
             raise ValueError("GEMINI_API_KEY is not configured.")
         
         try:
+            system_inst = (
+                "You are an expert hardware datasheet engineering assistant. "
+                "Respond strictly with valid JSON. Ensure all claims contain accurate "
+                "values, units, chunk_id, document_name, and page_number."
+            )
             config = types.GenerateContentConfig(
-                response_mime_type="application/json"
+                response_mime_type="application/json",
+                system_instruction=system_inst
             )
             res = self.client.models.generate_content(
                 model=self.generation_model,
