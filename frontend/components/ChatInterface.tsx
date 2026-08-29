@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Send, Bot, User, ShieldCheck, ExternalLink, Zap, Layers, Activity } from "lucide-react";
+import { Send, Bot, User, ShieldCheck, ExternalLink, Activity, Sparkles, Layers } from "lucide-react";
 
 interface Claim {
   claim: string;
@@ -36,6 +36,14 @@ interface ChatInterfaceProps {
   onOpenCitation: (citation: Citation) => void;
 }
 
+const SAMPLE_QUERIES = [
+  "Which motors in the database produce at least 30 kg·cm of stall torque?",
+  "What is the peak output current of the BTS7960 motor driver?",
+  "What is the maximum CPU clock speed of the STM32F401 MCU?",
+  "What is the gyroscope full scale range for the MPU6050 IMU sensor?",
+  "Compare operating voltages between STM32F401, BTS7960 and TorqueNADO",
+];
+
 export default function ChatInterface({ onOpenCitation }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -44,21 +52,17 @@ export default function ChatInterface({ onOpenCitation }: ChatInterfaceProps) {
     {
       id: "welcome",
       sender: "bot",
-      text: "Welcome to the **Datasheet Spec Assistant**. Ask hardware engineering questions about stall torques, operating voltages, peak currents, or pinouts. All answers carry 100% grounded citations.",
+      text: "Welcome to the **Datasheet Spec Assistant**. Ask hardware engineering questions about stall torques, operating voltages, peak currents, microcontrollers, or IMU sensors. All answers carry 100% grounded citations.",
     },
   ]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) return;
-
-    const userQuery = input.trim();
-    setInput("");
+  const sendQuery = async (queryText: string) => {
+    if (!queryText.trim() || isLoading) return;
 
     const userMsg: Message = {
       id: Date.now().toString(),
       sender: "user",
-      text: userQuery,
+      text: queryText,
     };
     setMessages((prev) => [...prev, userMsg]);
 
@@ -72,7 +76,7 @@ export default function ChatInterface({ onOpenCitation }: ChatInterfaceProps) {
       const res = await fetch("http://127.0.0.1:8000/api/query", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: userQuery }),
+        body: JSON.stringify({ question: queryText }),
       });
 
       if (!res.ok) {
@@ -107,8 +111,15 @@ export default function ChatInterface({ onOpenCitation }: ChatInterfaceProps) {
     }
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const query = input.trim();
+    setInput("");
+    sendQuery(query);
+  };
+
   return (
-    <div className="flex flex-col h-[650px] bg-slate-900/70 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
+    <div className="flex flex-col h-[680px] bg-slate-900/70 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
       {/* Top Header */}
       <div className="px-6 py-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
         <div className="flex items-center space-x-2.5">
@@ -220,6 +231,22 @@ export default function ChatInterface({ onOpenCitation }: ChatInterfaceProps) {
             <span>{progressStep}</span>
           </div>
         )}
+      </div>
+
+      {/* Preset Query Chips */}
+      <div className="px-4 py-2 bg-slate-950/80 border-t border-slate-800 flex items-center space-x-2 overflow-x-auto">
+        <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+        <span className="text-[11px] font-mono text-slate-400 shrink-0">Sample Queries:</span>
+        {SAMPLE_QUERIES.map((sq, idx) => (
+          <button
+            key={idx}
+            onClick={() => sendQuery(sq)}
+            disabled={isLoading}
+            className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-[11px] font-mono text-slate-300 rounded-md border border-slate-800 transition shrink-0 whitespace-nowrap"
+          >
+            {sq.length > 45 ? sq.slice(0, 45) + "..." : sq}
+          </button>
+        ))}
       </div>
 
       {/* Input Box */}

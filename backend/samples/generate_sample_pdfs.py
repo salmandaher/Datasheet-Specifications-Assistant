@@ -125,7 +125,79 @@ def generate_driver_pdf():
     doc.build(elements)
     print(f"Generated {pdf_path.name}")
 
+def generate_stm32_pdf():
+    pdf_path = SAMPLES_DIR / "STM32F401_MCU.pdf"
+    doc = SimpleDocTemplate(str(pdf_path), pagesize=letter)
+    styles = getSampleStyleSheet()
+
+    elements = [
+        Paragraph("STMicroelectronics STM32F401 High-Performance Microcontroller", styles['Heading1']),
+        Paragraph("Document Part Number: STM32F401 | Manufacturer: STMicroelectronics | Revision v4.0", styles['Heading2']),
+        Spacer(1, 15),
+        Paragraph("The STM32F401 line is part of the STM32 Dynamic Efficiency MCU family offering ARM Cortex-M4 core with FPU running up to 84 MHz.", styles['Normal']),
+        Spacer(1, 15),
+        Paragraph("Microcontroller Operating Parameters", styles['Heading3']),
+        Spacer(1, 5)
+    ]
+
+    data = [
+        ["Parameter", "Value", "Unit", "Condition / Details"],
+        ["Operating Voltage VDD", "1.7 - 3.6", "V", "Main supply voltage"],
+        ["Max CPU Clock Speed", "84", "MHz", "ARM Cortex-M4 core"],
+        ["Flash Memory Size", "256", "KB", "On-chip embedded Flash"],
+        ["SRAM Capacity", "64", "KB", "Zero wait-state SRAM"],
+        ["Operating Temperature", "-40 to +85", "°C", "Industrial temperature range"],
+        ["Active Power Current", "12.8", "mA", "@ 84 MHz, 3.3V supply"]
+    ]
+
+    t = Table(data, colWidths=[150, 120, 80, 160])
+    t.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#7c3aed')),
+        ('TEXTCOLOR', (0,0), (-1,0), colors.white),
+        ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#ddd6fe')),
+    ]))
+    elements.append(t)
+    doc.build(elements)
+    print(f"Generated {pdf_path.name}")
+
+def generate_mpu6050_pdf():
+    pdf_path = SAMPLES_DIR / "MPU6050_IMU.pdf"
+    doc = SimpleDocTemplate(str(pdf_path), pagesize=letter)
+    styles = getSampleStyleSheet()
+
+    elements = [
+        Paragraph("InvenSense MPU6050 6-Axis Motion Tracking Sensor", styles['Heading1']),
+        Paragraph("Document Part Number: MPU6050 | Manufacturer: InvenSense | Revision v2.3", styles['Heading2']),
+        Spacer(1, 15),
+        Paragraph("The MPU-6050 combines a 3-axis gyroscope and a 3-axis accelerometer on the same silicon die together with an onboard Digital Motion Processor (DMP).", styles['Normal']),
+        Spacer(1, 15),
+        Paragraph("Motion Sensor Electrical Specifications", styles['Heading3']),
+        Spacer(1, 5)
+    ]
+
+    data = [
+        ["Parameter", "Specification Value", "Unit", "Condition"],
+        ["Supply Voltage VDD", "2.375 - 3.46", "V", "Regulated supply input"],
+        ["Gyroscope Full Scale Range", "2000", "deg/s", "User programmable range"],
+        ["Accelerometer Range", "16", "g", "Full-scale range ±16g"],
+        ["I2C Communication Clock", "400", "kHz", "Fast Mode I2C"],
+        ["Normal Operating Current", "3.9", "mA", "Gyro + Accel active"],
+        ["Sleep Mode Current", "5", "uA", "Power-down mode"]
+    ]
+
+    t = Table(data, colWidths=[150, 120, 80, 160])
+    t.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#db2777')),
+        ('TEXTCOLOR', (0,0), (-1,0), colors.white),
+        ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#fbcfe8')),
+    ]))
+    elements.append(t)
+    doc.build(elements)
+    print(f"Generated {pdf_path.name}")
+
 if __name__ == "__main__":
     generate_torquenado_pdf()
     generate_servo_pdf()
     generate_driver_pdf()
+    generate_stm32_pdf()
+    generate_mpu6050_pdf()

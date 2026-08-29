@@ -47,3 +47,28 @@
   question: "What is the stall current of the TorqueNADO motor at 12V?"
   expected_part_number: "TorqueNADO"
   expected_spec: "Stall Current"
+
+- id: 11
+  question: "What is the maximum CPU clock speed of the STM32F401 microcontroller?"
+  expected_part_number: "STM32F401"
+  expected_spec: "Max CPU Clock Speed"
+
+- id: 12
+  question: "How much Flash memory is available on the STM32F401 MCU?"
+  expected_part_number: "STM32F401"
+  expected_spec: "Flash Memory Size"
+
+- id: 13
+  question: "What is the full scale gyroscope range of the MPU6050 sensor?"
+  expected_part_number: "MPU6050"
+  expected_spec: "Gyroscope Full Scale Range"
+
+- id: 14
+  question: "What is the maximum I2C clock frequency supported by MPU6050?"
+  expected_part_number: "MPU6050"
+  expected_spec: "I2C Communication Clock"
+
+- id: 15
+  question: "What is the operating voltage range for the STM32F401 MCU?"
+  expected_part_number: "STM32F401"
+  expected_spec: "Operating Voltage VDD"
