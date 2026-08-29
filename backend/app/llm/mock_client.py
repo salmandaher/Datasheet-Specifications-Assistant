@@ -20,8 +20,59 @@ class MockLLMClient(BaseLLMClient):
     def generate_json(self, prompt: str, schema: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         prompt_lower = prompt.lower()
         
-        # Unit & Spec Extraction Mock Logic
-        if "extract specs" in prompt_lower or "specifications" in prompt_lower or "parse" in prompt_lower:
+        # 1. QA Grounded Answer Generation Logic (Priority Check)
+        if "user question:" in prompt_lower or "retrieved context chunks:" in prompt_lower:
+            chunk_matches = re.findall(r'=== CHUNK ID:\s*([a-f0-9\-]+)\s*\|\s*Doc:\s*([^\s|]+)\s*\|\s*Page:\s*(\d+)\s*===\n(.*?)(?=\n=== CHUNK ID:|\Z)', prompt, re.DOTALL)
+            
+            claims = []
+            summary_parts = []
+            
+            for cid, doc_name, page_str, content in chunk_matches:
+                page_num = int(page_str)
+                table_lines = [l.strip() for l in content.split("\n") if "|" in l and not "---" in l and not "Parameter" in l and not "Specification" in l]
+                for row in table_lines:
+                    cols = [c.strip() for c in row.split("|") if c.strip()]
+                    if len(cols) >= 2:
+                        param_name = cols[0]
+                        param_val = cols[1]
+                        unit = cols[2] if len(cols) > 2 else ""
+                        cond = cols[3] if len(cols) > 3 else None
+                        
+                        claims.append({
+                            "claim": f"{doc_name.replace('.pdf', '')} {param_name}",
+                            "value": param_val,
+                            "unit": unit,
+                            "condition": cond,
+                            "chunk_id": cid,
+                            "document_name": doc_name,
+                            "page_number": page_num
+                        })
+                        summary_parts.append(f"According to {doc_name} (page {page_num}), {param_name} is {param_val} {unit} ({cond or 'standard'}).")
+
+            if not claims and chunk_matches:
+                cid, doc_name, page_str, content = chunk_matches[0]
+                claims.append({
+                    "claim": f"Specification details from {doc_name}",
+                    "value": "Verified",
+                    "unit": "",
+                    "condition": None,
+                    "chunk_id": cid,
+                    "document_name": doc_name,
+                    "page_number": int(page_str)
+                })
+                summary_parts.append(f"Grounded specification details extracted from {doc_name} (page {page_str}).")
+
+            prose = " ".join(summary_parts[:3]) if summary_parts else "Grounded specifications retrieved from datasheet source documents."
+
+            return {
+                "claims": claims,
+                "prose_summary": prose,
+                "is_comparison": False,
+                "comparison_matrix": None
+            }
+
+        # 2. Spec Extraction Logic
+        if "extract specs" in prompt_lower or "extract key parameter" in prompt_lower or "table markdown:" in prompt_lower:
             specs = []
             lines = prompt.split("\n")
             for line in lines:
@@ -63,8 +114,8 @@ class MockLLMClient(BaseLLMClient):
                     })
             return {"specs": specs}
         
-        # Query Expansion Mock Logic
-        if "expand question" in prompt_lower or "query" in prompt_lower:
+        # 3. Query Expansion Logic
+        if "expand question" in prompt_lower or "search intent" in prompt_lower:
             return {
                 "original_query": prompt,
                 "normalized_units": "converted units to SI",
@@ -76,7 +127,7 @@ class MockLLMClient(BaseLLMClient):
                 "unit_si": "N*m" if "torque" in prompt_lower or "kg" in prompt_lower else None
             }
 
-        # Candidate Reranking
+        # 4. Candidate Reranking
         if "score relevance" in prompt_lower or "rerank" in prompt_lower:
             return {"scores": [0.95, 0.90, 0.85, 0.80, 0.75, 0.70]}
 
